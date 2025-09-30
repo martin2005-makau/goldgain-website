@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gold Gain - Sign Up</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', Arial, sans-serif; 
+      text-align: center; 
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f9d976, #f39f86); 
+    }
+    .container { 
+      width: 100%;
+      max-width: 420px; 
+      padding: 30px; 
+      background: #fff; 
+      border-radius: 20px; 
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15); 
+      animation: fadeIn 1s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input { 
+      width: 90%; 
+      padding: 12px; 
+      margin: 10px 0; 
+      border-radius: 10px; 
+      border: 1px solid #ccc; 
+      font-size: 14px;
+    }
+    button { 
+      padding: 12px 25px; 
+      background: gold; 
+      border: none; 
+      border-radius: 10px; 
+      cursor: pointer; 
+      font-weight: bold;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+    button:hover { 
+      background: darkgoldenrod; 
+      color: #fff; 
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    img { 
+      max-width: 100%; 
+      border-radius: 12px; 
+      margin-bottom: 20px; 
+    }
+    p#message { 
+      font-weight: bold; 
+      margin-top: 10px; 
+    }
+    .spinner {
+      display: none;
+      margin: 10px auto;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid gold;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <img src="https://images.unsplash.com/photo-1581092795367-6d0b7d1b2c68?auto=format&fit=crop&w=400&q=80" alt="Gold Gain Welcome">
+  <h2>Sign Up for Gold Gain</h2>
+  <form id="signup-form">
+    <input type="email" id="email" placeholder="Email" required><br>
+    <input type="password" id="password" placeholder="Password" required><br>
+    <input type="password" id="confirm-password" placeholder="Confirm Password" required><br>
+    <input type="text" id="referral" placeholder="Referral Code (optional)"><br>
+    <input type="text" id="phone" placeholder="Phone Number" required><br>
+    <button type="submit">Sign Up</button>
+  </form>
+  <div class="spinner" id="spinner"></div>
+  <p id="message"></p>
+  <p>Already a member? <a href="login.html">Login</a></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+  const SUPABASE_URL = "https://lfrjtklkbppihaaiuxef.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxmcmp0a2xrYnBwaWhhYWl1eGVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkwNTI5MzMsImV4cCI6MjA3NDYyODkzM30.2FVqnt5daF2Tw-RmVBwOGgt4GuIQQSkG8IUZt30QxIM";
+  const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const form = document.getElementById("signup-form");
+  const message = document.getElementById("message");
+  const spinner = document.getElementById("spinner");
+
+  async function generateReferralCode() {
+    let code, exists = [];
+    do {
+      code = Math.random().toString(36).substring(2,8).toUpperCase();
+      const { data } = await supabase.from("profiles").select("*").eq("referral_code", code);
+      exists = data;
+    } while(exists.length > 0);
+    return code;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirm-password").value;
+    const referral = document.getElementById("referral").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+
+    if(password !== confirmPassword){
+      message.style.color = "red";
+      message.textContent = "❌ Passwords do not match!";
+      return;
+    }
+
+    spinner.style.display = "block";
+    message.style.color = "black";
+    message.textContent = "⏳ Creating your account...";
+
+    try {
+      let referredBy = null;
+
+      // Validate referral if entered
+      if(referral){
+        const { data: refData, error: refErr } = await supabase.from("profiles").select("id").eq("referral_code", referral).single();
+        if(refErr || !refData){
+          spinner.style.display = "none";
+          message.style.color = "red";
+          message.textContent = "❌ Invalid referral code!";
+          return;
+        }
+        referredBy = referral;
+      }
+
+      // Signup with Supabase Auth
+      const { data: authData, error: authError } = await supabase.auth.signUp({ email, password });
+      if(authError){
+        spinner.style.display = "none";
+        message.style.color = "red";
+        message.textContent = "❌ " + authError.message;
+        return;
+      }
+
+      const referralCode = await generateReferralCode();
+
+      // Insert profile
+      const { error: profileError } = await supabase.from("profiles").insert([{
+        id: authData.user.id,
+        email,
+        phone,
+        referral_code: referralCode,
+        referred_by: referredBy,
+        balance: 0,
+        role: "user"
+      }]);
+
+      spinner.style.display = "none";
+
+      if(profileError){
+        message.style.color = "red";
+        message.textContent = "❌ " + profileError.message;
+        return;
+      }
+
+      message.style.color = "green";
+      message.textContent = "✅ Account created successfully! Check your email to confirm.";
+      form.reset();
+
+    } catch(error){
+      spinner.style.display = "none";
+      message.style.color = "red";
+      message.textContent = "❌ Unexpected error: " + error.message;
+      console.error(error);
+    }
+  });
+</script>
+
+</body>
+</html>

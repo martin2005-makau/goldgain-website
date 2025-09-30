@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Referrals</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: rgba(0,0,0,0.6);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 700px;
+      margin: 50px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    .ref-link {
+      background: #f1faff;
+      border: 2px dashed #4facfe;
+      padding: 15px;
+      font-size: 16px;
+      margin-bottom: 25px;
+      border-radius: 10px;
+    }
+    button {
+      background: #4facfe;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: 0.3s;
+    }
+    button:hover { background: #0078ff; }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    ul li {
+      padding: 10px;
+      background: #fafafa;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <header>Referral Program</header>
+  <div class="container">
+    <h2>Your Referral Link</h2>
+    <div class="ref-link">https://yourdomain.com/register?ref=USERNAME</div>
+    <button onclick="alert('Referral link copied!')">Copy Link</button>
+
+    <h2>Your Team</h2>
+    <ul>
+      <li>John Doe – Joined 2 days ago</li>
+      <li>Jane Smith – Joined 5 days ago</li>
+    </ul>
+  </div>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Referrals - Gold Gain</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #b8860b;
+      text-align: center;
+    }
+    p {
+      text-align: center;
+      color: #333;
+    }
+    .referral-box {
+      background: #fdf6e3;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 20px 0;
+      text-align: center;
+    }
+    input {
+      width: 80%;
+      padding: 10px;
+      border: 1px solid #bbb;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #b8860b;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 25px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+    th {
+      background: #b8860b;
+      color: white;
+    }
+    .highlight {
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>👥 Referral Program</h2>
+    <p>Earn rewards every time you invite friends! Copy and share your referral link below:</p>
+
+    <div class="referral-box">
+      <input type="text" id="referralLink" readonly>
+      <br>
+      <button onclick="copyReferral()">📋 Copy Link</button>
+    </div>
+
+    <h3>💰 Referral Bonuses</h3>
+    <table>
+      <tr>
+        <th>Package</th>
+        <th>Level A (Direct)</th>
+        <th>Level B (Indirect)</th>
+        <th>Level C (Indirect)</th>
+      </tr>
+      <tr>
+        <td>Starter (KSh 3,500)</td>
+        <td>KSh 1,000</td>
+        <td>KSh 100</td>
+        <td>KSh 50</td>
+      </tr>
+      <tr>
+        <td>Pro (KSh 6,000)</td>
+        <td>KSh 1,800</td>
+        <td>KSh 100</td>
+        <td>KSh 50</td>
+      </tr>
+      <tr>
+        <td>Premium (KSh 8,000)</td>
+        <td>KSh 3,000</td>
+        <td>KSh 100</td>
+        <td>KSh 50</td>
+      </tr>
+    </table>
+
+    <h3>📊 Your Referral Stats</h3>
+    <p>Total Referrals: <span id="refCount" class="highlight">0</span></p>
+    <p>Total Earned: <span id="refEarnings" class="highlight">KSh 0</span></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script>
+    const SUPABASE_URL = "https://lfrjtklkbppihaaiuxef.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxmcmp0a2xrYnBwaWhhYWl1eGVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkwNTI5MzMsImV4cCI6MjA3NDYyODkzM30.2FVqnt5daF2Tw-RmVBwOGgt4GuIQQSkG8IUZt30QxIM";
+    const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function loadReferralData() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const referralLink = `${window.location.origin}/signup.html?ref=${user.id}`;
+      document.getElementById("referralLink").value = referralLink;
+
+      // Fetch referral stats
+      const { data, error } = await supabase
+        .from("referrals")
+        .select("*")
+        .eq("referrer_id", user.id);
+
+      if (!error && data) {
+        document.getElementById("refCount").textContent = data.length;
+
+        let totalEarned = 0;
+        data.forEach(r => { totalEarned += r.bonus_amount });
+        document.getElementById("refEarnings").textContent = `KSh ${totalEarned}`;
+      }
+    }
+
+    function copyReferral() {
+      const copyText = document.getElementById("referralLink");
+      copyText.select();
+      document.execCommand("copy");
+      alert("Referral link copied!");
+    }
+
+    loadReferralData();
+  </script>
+</body>
+</html>

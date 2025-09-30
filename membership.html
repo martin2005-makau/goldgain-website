@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gold Gain Membership</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f3f7; margin:0; padding:0; }
+    header { background:#b8860b; color:white; padding:20px; text-align:center; font-size:24px; font-weight:bold; }
+    .container { max-width:700px; margin:30px auto; padding:20px; background:white; border-radius:15px; box-shadow:0 5px 20px rgba(0,0,0,0.2); }
+    .card { background:#fff8dc; padding:20px; border-radius:15px; margin-bottom:20px; box-shadow:0 3px 10px rgba(0,0,0,0.1); text-align:center; }
+    .card h3 { margin:0; color:#b8860b; }
+    .card p { margin:10px 0; }
+    button { padding:10px 20px; border:none; border-radius:8px; background:#b8860b; color:white; cursor:pointer; font-weight:bold; margin-top:10px; }
+    button:hover { background:#8b6914; }
+    #mpesaSection { margin-top:20px; padding:15px; background:#ffe4b5; border-radius:10px; display:none; text-align:center; }
+    #mpesaSection input { padding:10px; width:200px; border-radius:8px; border:1px solid #ccc; text-align:center; font-weight:bold; }
+    #mpesaSection button { margin-top:10px; }
+    #message { font-weight:bold; margin-top:10px; color:green; text-align:center; }
+  </style>
+</head>
+<body>
+
+<header>Gold Gain Membership</header>
+
+<div class="container">
+  <div class="card">
+    <h3>Starter Package - KSh 3,500</h3>
+    <p>Access: Transcription, Network Marketing, Affiliate Marketing, Online Gaming</p>
+    <button onclick="showMpesa('Starter', 3500)">Select Gold</button>
+  </div>
+  <div class="card">
+    <h3>Pro Package - KSh 5,500</h3>
+    <p>Access: Freelancing/Academic Writing, Transcription, Network Marketing, Affiliate Marketing, Online Gaming</p>
+    <button onclick="showMpesa('Diamond', 5500)">Select Diamond</button>
+  </div>
+  <div class="card">
+    <h3>Premium Package - KSh 8,000</h3>
+    <p>Access: Academic Writing, Transcription, Network Marketing, Affiliate Marketing, Online Gaming, Web Design, Data Entry, Eagleweb Academy</p>
+    <button onclick="showMpesa('Premium', 8000)">Select Titanium</button>
+  </div>
+
+  <div id="mpesaSection">
+    <p id="mpesaMessage"></p>
+    <input type="text" id="mpesaNumber" value="0762353880" readonly>
+    <br>
+    <button onclick="copyMpesa()">Copy Number</button>
+  </div>
+</div>
+
+<script>
+  function showMpesa(packageName, amount) {
+    const mpesaSection = document.getElementById('mpesaSection');
+    const mpesaMessage = document.getElementById('mpesaMessage');
+    mpesaMessage.textContent = `You selected ${packageName} package. Please pay KSh ${amount} to the Mpesa number below to upgrade your membership.`;
+    mpesaSection.style.display = 'block';
+    mpesaSection.scrollIntoView({ behavior: 'smooth' }); // scroll to Mpesa section
+  }
+
+  function copyMpesa() {
+    const mpesaInput = document.getElementById('mpesaNumber');
+    navigator.clipboard.writeText(mpesaInput.value)
+      .then(() => alert(`Mpesa number copied: ${mpesaInput.value}`))
+      .catch(err => console.error('Failed to copy: ', err));
+  }
+</script>
+
+</body>
+</html>
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gold Gain - Upgrade Membership</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #fff8dc, #fdf6e3);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    .navbar {
+      background-color: gold;
+      padding: 15px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 22px;
+      color: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    h2 {
+      text-align: center;
+      color: darkgoldenrod;
+    }
+    .packages {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .card {
+      width: 280px;
+      padding: 20px;
+      margin: 15px;
+      border-radius: 12px;
+      background: #fdf6e3;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .card h3 {
+      color: darkgoldenrod;
+    }
+    button {
+      padding: 10px 20px;
+      background-color: gold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    button:hover {
+      background-color: darkgoldenrod;
+      color: #fff;
+    }
+    .info {
+      margin-top: 25px;
+      padding: 20px;
+      background: #fff8dc;
+      border-radius: 10px;
+    }
+    .copy-btn {
+      background: darkgreen;
+      color: white;
+      margin-top: 5px;
+    }
+    .team {
+      margin-top: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+    th {
+      background-color: #f8e58c;
+    }
+    #message {
+      margin-top: 15px;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="navbar">🏆 Gold Gain Membership</div>
+
+<div class="container">
+  <h2>Choose Your Package</h2>
+
+  <div class="packages">
+    <div class="card">
+      <h3>Starter</h3>
+      <p>✅ Basic Entry</p>
+      <p>✅ Earn small bonuses</p>
+      <p><strong>Ksh 3500</strong></p>
+      <button onclick="selectPackage('Starter',500)">Upgrade</button>
+    </div>
+
+    <div class="card">
+      <h3>Pro</h3>
+      <p>✅ Bigger Earnings</p>
+      <p>✅ Team Growth Rewards</p>
+      <p><strong>Ksh 5500</strong></p>
+      <button onclick="selectPackage('Pro',1000)">Upgrade</button>
+    </div>
+
+    <div class="card">
+      <h3>Premium</h3>
+      <p>✅ Maximum Benefits</p>
+      <p>✅ Priority Withdrawals</p>
+      <p><strong>Ksh 8000</strong></p>
+      <button onclick="selectPackage('Premium',2000)">Upgrade</button>
+    </div>
+  </div>
+
+  <div class="info">
+    <h3>📲 How to Upgrade</h3>
+    <p>1. Send payment via <strong>M-Pesa</strong> to <b>0762353880</b>.</p>
+    <p>2. After payment, click "Confirm Payment".</p>
+    <p>3. Admin will verify and activate your package.</p>
+    <button onclick="confirmPayment()">Confirm Payment</button>
+    <p id="message"></p>
+  </div>
+
+  <div class="info">
+    <h3>🔗 Your Referral Link</h3>
+    <input type="text" id="referral-link" value="Loading..." readonly style="width:80%;padding:8px;">
+    <button class="copy-btn" onclick="copyReferral()">Copy Link</button>
+  </div>
+
+  <div class="team">
+    <h3>👥 Your Team</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Joined</th>
+        </tr>
+      </thead>
+      <tbody id="team-members">
+        <tr><td colspan="3">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+  const SUPABASE_URL = "https://lfrjtklkbppihaaiuxef.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxmcmp0a2xrYnBwaWhhYWl1eGVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkwNTI5MzMsImV4cCI6MjA3NDYyODkzM30.2FVqnt5daF2Tw-RmVBwOGgt4GuIQQSkG8IUZt30QxIM";
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let selectedPackage = null;
+  let selectedPrice = 0;
+  let currentUser = null;
+
+  async function loadUser() {
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    if (!user) {
+      window.location.href = "login.html";
+      return;
+    }
+    currentUser = user;
+
+    // Load referral code
+    const { data: profile } = await supabaseClient.from("profiles").select("*").eq("id", user.id).single();
+    if (profile) {
+      document.getElementById("referral-link").value = window.location.origin + "/signup.html?ref=" + profile.referral_code;
+      loadTeam(profile.referral_code);
+    }
+  }
+
+  function selectPackage(pkg, price) {
+    selectedPackage = pkg;
+    selectedPrice = price;
+    document.getElementById("message").textContent = `You selected ${pkg} (Ksh ${price}). Pay via M-Pesa to 0762353880 then click Confirm Payment.`;
+    document.getElementById("message").style.color = "green";
+  }
+
+  async function confirmPayment() {
+    if (!selectedPackage) {
+      document.getElementById("message").textContent = "❌ Please select a package first!";
+      document.getElementById("message").style.color = "red";
+      return;
+    }
+
+    const { error } = await supabaseClient.from("payments").insert([{
+      user_id: currentUser.id,
+      package: selectedPackage,
+      amount: selectedPrice,
+      status: "pending",
+      created_at: new Date()
+    }]);
+
+    if (error) {
+      document.getElementById("message").textContent = "❌ " + error.message;
+      document.getElementById("message").style.color = "red";
+    } else {
+      document.getElementById("message").textContent = "✅ Payment submitted! Admin will verify soon.";
+      document.getElementById("message").style.color = "green";
+    }
+  }
+
+  async function loadTeam(referralCode) {
+    let { data: team } = await supabaseClient.from("profiles").select("email, phone, created_at").eq("referred_by", referralCode);
+    let tbody = document.getElementById("team-members");
+    tbody.innerHTML = "";
+    if (!team || team.length === 0) {
+      tbody.innerHTML = "<tr><td colspan='3'>No team members yet</td></tr>";
+      return;
+    }
+    team.forEach(member => {
+      let row = `<tr>
+        <td>${member.email}</td>
+        <td>${member.phone || "-"}</td>
+        <td>${new Date(member.created_at).toLocaleDateString()}</td>
+      </tr>`;
+      tbody.innerHTML += row;
+    });
+  }
+
+  function copyReferral() {
+    let input = document.getElementById("referral-link");
+    input.select();
+    document.execCommand("copy");
+    alert("Referral link copied!");
+  }
+
+  loadUser();
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Membership</title>
+</head>
+<body>
+  <h1>Membership Page</h1>
+  <p>This is where packages will be displayed.</p>
+  <a href="dashboard.html">⬅ Back to Dashboard</a>
+</body>
+</html>

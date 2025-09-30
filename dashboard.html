@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Academic Writing Hub</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6f9;
+      color: #333;
+    }
+
+    header {
+      background: #004aad;
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    header .slogan {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .container {
+      display: flex;
+      height: calc(100vh - 60px);
+    }
+
+    nav {
+      width: 250px;
+      background: #fff;
+      border-right: 1px solid #ddd;
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav a {
+      padding: 15px 20px;
+      text-decoration: none;
+      color: #333;
+      display: block;
+      transition: background 0.3s;
+    }
+
+    nav a:hover {
+      background: #004aad;
+      color: #fff;
+    }
+
+    main {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .welcome-card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .welcome-card h2 {
+      margin: 0 0 10px;
+      color: #004aad;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+    }
+
+    .stat-box {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .stat-box h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #004aad;
+    }
+
+    .stat-box p {
+      font-size: 14px;
+      color: #555;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: #004aad;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        width: 200px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        flex-direction: column;
+      }
+      nav {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #ddd;
+        flex-direction: row;
+        overflow-x: auto;
+      }
+      nav a {
+        flex: 1;
+        text-align: center;
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Academic Writing Hub</h1>
+    <div class="slogan">Empowering Your Potential Through Academic Writing</div>
+  </header>
+
+  <div class="container">
+    <nav>
+      <a href="dashboard.html">🏠 Dashboard</a>
+      <a href="membership.html">💳 Membership</a>
+      <a href="tasks.html">📋 Tasks</a>
+      <a href="withdraw.html">💵 Withdraw</a>
+      <a href="referrals.html">👥 Referrals</a>
+      <a href="profile.html">🙍 Profile</a>
+      <a href="support.html">📩 Support</a>
+      <a href="login.html">🚪 Logout</a>
+    </nav>
+
+    <main>
+      <div class="welcome-card">
+        <h2>Welcome back, User!</h2>
+        <p>Here is a quick overview of your account. Navigate using the sidebar to explore Membership, Tasks, Referrals, and more.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <h3>Ksh 0.00</h3>
+          <p>Account Balance</p>
+        </div>
+        <div class="stat-box">
+          <h3>Basic</h3>
+          <p>Membership Package</p>
+        </div>
+        <div class="stat-box">
+          <h3>0</h3>
+          <p>Referrals</p>
+        </div>
+        <div class="stat-box">
+          <h3>0</h3>
+          <p>Tasks Completed</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    &copy; 2025 Academic Writing Hub | All Rights Reserved
+  </footer>
+
+</body>
+</html>

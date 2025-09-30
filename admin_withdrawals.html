@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - Withdrawals</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fdf6e3;
+      margin: 0;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #b8860b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: #fff8dc;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background: #b8860b;
+      color: white;
+    }
+    tr:hover {
+      background: #f1f1f1;
+    }
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .approve {
+      background: green;
+      color: white;
+    }
+    .reject {
+      background: red;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>📋 Withdrawal Requests</h2>
+  <table id="withdrawTable">
+    <thead>
+      <tr>
+        <th>User ID</th>
+        <th>Amount (KSh)</th>
+        <th>Mpesa Number</th>
+        <th>Status</th>
+        <th>Requested At</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Requests will load here -->
+    </tbody>
+  </table>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script>
+    const SUPABASE_URL = "https://lfrjtklkbppihaaiuxef.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxmcmp0a2xrYnBwaWhhYWl1eGVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkwNTI5MzMsImV4cCI6MjA3NDYyODkzM30.2FVqnt5daF2Tw-RmVBwOGgt4GuIQQSkG8IUZt30QxIM";
+    const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function loadWithdrawals() {
+      const { data, error } = await supabase.from("withdrawals").select("*").order("requested_at", { ascending: false });
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      const tbody = document.querySelector("#withdrawTable tbody");
+      tbody.innerHTML = "";
+
+      data.forEach(req => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${req.user_id}</td>
+          <td>${req.amount}</td>
+          <td>${req.mpesa_number}</td>
+          <td>${req.status}</td>
+          <td>${new Date(req.requested_at).toLocaleString()}</td>
+          <td>
+            <button class="approve" onclick="updateStatus('${req.id}', '${req.user_id}', ${req.amount}, 'approved')">Approve</button>
+            <button class="reject" onclick="updateStatus('${req.id}', '${req.user_id}', ${req.amount}, 'rejected')">Reject</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function updateStatus(id, userId, amount, status) {
+      // Step 1: Update withdrawal status
+      const { error } = await supabase.from("withdrawals").update({ status }).eq("id", id);
+
+      if (error) {
+        alert("❌ Failed to update status");
+        console.error(error);
+        return;
+      }
+
+      // Step 2: If approved, deduct from user balance
+      if (status === "approved") {
+        const { data: profile, error: fetchError } = await supabase.from("profiles").select("balance").eq("id", userId).single();
+
+        if (fetchError) {
+          console.error(fetchError);
+          alert("❌ Could not fetch user balance");
+          return;
+        }
+
+        const newBalance = (profile.balance || 0) - amount;
+
+        const { error: updateError } = await supabase.from("profiles").update({ balance: newBalance }).eq("id", userId);
+
+        if (updateError) {
+          console.error(updateError);
+          alert("❌ Failed to update user balance");
+          return;
+        }
+      }
+
+      alert(`✅ Withdrawal marked as ${status}`);
+      loadWithdrawals();
+    }
+
+    loadWithdrawals();
+  </script>
+</body>
+</html>

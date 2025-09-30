@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Withdraw - Gold Gain</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fdf6e3;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .container {
+      margin: 60px auto;
+      max-width: 500px;
+      background: #fff8dc;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    h2 {
+      color: #b8860b;
+    }
+    p {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    input {
+      width: 90%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+    button {
+      width: 95%;
+      padding: 12px;
+      background: #b8860b;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: darkgoldenrod;
+    }
+    #withdrawMessage, #passwordMessage {
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    hr {
+      margin: 30px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>💵 Request Withdrawal</h2>
+    <p>Minimum withdrawal: <b>KSh 500</b><br>
+    Allowed days: <b>Wednesday & Friday</b></p>
+
+    <input type="number" id="withdrawAmount" placeholder="Enter amount (KSh)">
+    <input type="text" id="withdrawMpesa" placeholder="Enter your Mpesa number">
+    <input type="password" id="withdrawPassword" placeholder="Enter Withdraw Password (6 chars)" maxlength="6">
+
+    <button onclick="requestWithdrawal()">Submit Request</button>
+    <p id="withdrawMessage"></p>
+
+    <hr>
+
+    <h2>🔑 Change Withdraw Password</h2>
+    <input type="password" id="oldWithdrawPassword" placeholder="Old Password (6 chars)" maxlength="6">
+    <input type="password" id="newWithdrawPassword" placeholder="New Password (6 chars)" maxlength="6">
+    <button onclick="changeWithdrawPassword()">Update Password</button>
+    <p id="passwordMessage"></p>
+
+    <p><a href="dashboard.html">⬅ Back to Dashboard</a></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script>
+    const SUPABASE_URL = "https://lfrjtklkbppihaaiuxef.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxmcmp0a2xrYnBwaWhhYWl1eGVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkwNTI5MzMsImV4cCI6MjA3NDYyODkzM30.2FVqnt5daF2Tw-RmVBwOGgt4GuIQQSkG8IUZt30QxIM";
+    const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Withdraw request
+    async function requestWithdrawal() {
+      const amount = parseFloat(document.getElementById("withdrawAmount").value);
+      const mpesa = document.getElementById("withdrawMpesa").value.trim();
+      const password = document.getElementById("withdrawPassword").value.trim();
+      const message = document.getElementById("withdrawMessage");
+
+      if (!amount || !mpesa || !password) {
+        message.style.color = "red";
+        message.textContent = "❌ Please fill in all fields";
+        return;
+      }
+
+      if (password.length !== 6) {
+        message.style.color = "red";
+        message.textContent = "❌ Withdraw password must be 6 characters";
+        return;
+      }
+
+      if (amount < 500) {
+        message.style.color = "red";
+        message.textContent = "❌ Minimum withdrawal is KSh 500";
+        return;
+      }
+
+      const today = new Date();
+      const day = today.getDay();
+      if (day !== 3 && day !== 5) {
+        message.style.color = "red";
+        message.textContent = "❌ Withdrawals are allowed only on Wednesday & Friday";
+        return;
+      }
+
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        message.style.color = "red";
+        message.textContent = "❌ You must be logged in to withdraw";
+        return;
+      }
+
+      // Fetch user profile for balance + password check
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("balance, withdraw_password")
+        .eq("id", user.id)
+        .single();
+
+      if (profileError || !profile) {
+        message.style.color = "red";
+        message.textContent = "❌ Could not fetch profile";
+        return;
+      }
+
+      if (profile.withdraw_password !== password) {
+        message.style.color = "red";
+        message.textContent = "❌ Incorrect withdraw password";
+        return;
+      }
+
+      if (profile.balance < amount) {
+        message.style.color = "red";
+        message.textContent = "❌ Insufficient balance";
+        return;
+      }
+      if (profile.balance - amount < 500) {
+        message.style.color = "red";
+        message.textContent = "❌ Must maintain at least KSh 500 in account";
+        return;
+      }
+
+      const { error } = await supabase.from("withdrawals").insert([{
+        user_id: user.id,
+        amount: amount,
+        mpesa_number: mpesa,
+        status: "pending",
+        requested_at: new Date()
+      }]);
+
+      if (error) {
+        message.style.color = "red";
+        message.textContent = "❌ Failed to request withdrawal";
+        console.error(error);
+      } else {
+        // Deduct balance
+        await supabase.from("profiles").update({ balance: profile.balance - amount }).eq("id", user.id);
+
+        message.style.color = "green";
+        message.textContent = `✅ Withdrawal of KSh ${amount} requested! Admin will review.`;
+        document.getElementById("withdrawAmount").value = "";
+        document.getElementById("withdrawMpesa").value = "";
+        document.getElementById("withdrawPassword").value = "";
+      }
+    }
+
+    // Change withdraw password
+    async function changeWithdrawPassword() {
+      const oldPass = document.getElementById("oldWithdrawPassword").value.trim();
+      const newPass = document.getElementById("newWithdrawPassword").value.trim();
+      const message = document.getElementById("passwordMessage");
+
+      if (!oldPass || !newPass) {
+        message.style.color = "red";
+        message.textContent = "❌ Fill in both old and new password";
+        return;
+      }
+      if (newPass.length !== 6) {
+        message.style.color = "red";
+        message.textContent = "❌ New password must be exactly 6 characters";
+        return;
+      }
+
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        message.style.color = "red";
+        message.textContent = "❌ You must be logged in";
+        return;
+      }
+
+      // Fetch profile for current password check
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("withdraw_password")
+        .eq("id", user.id)
+        .single();
+
+      if (profileError || !profile) {
+        message.style.color = "red";
+        message.textContent = "❌ Could not fetch profile";
+        return;
+      }
+
+      if (profile.withdraw_password !== oldPass) {
+        message.style.color = "red";
+        message.textContent = "❌ Old password is incorrect";
+        return;
+      }
+
+      const { error } = await supabase.from("profiles").update({ withdraw_password: newPass }).eq("id", user.id);
+
+      if (error) {
+        message.style.color = "red";
+        message.textContent = "❌ Failed to update password";
+        console.error(error);
+      } else {
+        message.style.color = "green";
+        message.textContent = "✅ Withdraw password updated successfully!";
+        document.getElementById("oldWithdrawPassword").value = "";
+        document.getElementById("newWithdrawPassword").value = "";
+      }
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>💵 Withdraw - Gold Gain</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fdf6e3;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .container {
+      margin: 40px auto;
+      max-width: 500px;
+      background: #fff8dc;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    h2 {
+      color: #b8860b;
+    }
+    p {
+      color: #333;
+      margin-bottom: 15px;
+    }
+    input {
+      width: 90%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+    button {
+      width: 95%;
+      padding: 12px;
+      background: #b8860b;
+      color: #fff;
+      font-weight: bold
+
+
+
+

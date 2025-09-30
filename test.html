@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Supabase Test</title>
+</head>
+<body>
+  <h2>Testing Supabase Connection...</h2>
+  <p id="result"></p>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="app.js"></script>
+  <script>
+    async function testSupabase() {
+      const { data, error } = await supabase.from("profiles").select("*").limit(1);
+
+      if (error) {
+        document.getElementById("result").textContent = "❌ Error: " + error.message;
+      } else {
+        document.getElementById("result").textContent = "✅ Supabase connected!";
+      }
+    }
+
+    testSupabase();
+  </script>
+</body>
+</html>
+

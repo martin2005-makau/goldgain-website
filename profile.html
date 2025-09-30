@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile - Academic Writing Hub</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f3f7;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #b8860b;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+    input {
+      width: 95%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #b8860b;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #8b6508;
+    }
+    .message {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>My Profile</header>
+  <div class="container">
+    <h2>Update Your Details</h2>
+    <input type="text" id="fullName" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="New Password (optional)">
+    <input type="password" id="withdrawPassword" placeholder="Withdraw Password (optional)">
+    <button onclick="updateProfile()">Update Profile</button>
+    <p id="profileMsg" class="message"></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script>
+    const SUPABASE_URL = "https://lfrjtklkbppihaaiuxef.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_KEY";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function loadProfile() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) {
+        document.getElementById("profileMsg").textContent = "❌ Please log in.";
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (data) {
+        document.getElementById("fullName").value = data.full_name;
+        document.getElementById("email").value = data.email;
+      }
+    }
+
+    async function updateProfile() {
+      const fullName = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const withdrawPassword = document.getElementById("withdrawPassword").value.trim();
+      const msgBox = document.getElementById("profileMsg");
+
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) {
+        msgBox.style.color = "red";
+        msgBox.textContent = "❌ Please log in.";
+        return;
+      }
+
+      const updates = { full_name: fullName, email };
+      if (password) updates.password = password;
+      if (withdrawPassword) updates.withdraw_password = withdrawPassword;
+
+      const { error } = await supabaseClient.from("profiles").update(updates).eq("id", user.id);
+
+      if (error) {
+        msgBox.style.color = "red";
+        msgBox.textContent = "❌ Failed to update profile.";
+      } else {
+        msgBox.style.color = "green";
+        msgBox.textContent = "✅ Profile updated successfully.";
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

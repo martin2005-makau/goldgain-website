@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gold Gain - Task Area</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background:#f4f6f9; margin:0; padding:0; }
+    header { background:#b8860b; color:white; padding:15px; text-align:center; font-size:22px; font-weight:bold; }
+    .container { max-width:900px; margin:30px auto; padding:20px; }
+    .balance-box {
+      background:white; padding:20px; border-radius:12px;
+      box-shadow:0 3px 10px rgba(0,0,0,0.1); text-align:center; margin-bottom:25px;
+    }
+    .balance-box h2 { margin:0; color:#333; }
+    .packages { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px; }
+    .task-card {
+      background:white; border-radius:12px; padding:20px;
+      box-shadow:0 3px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .task-card:hover { transform: translateY(-5px); }
+    .task-card h3 { margin-top:0; color:#b8860b; }
+    .task-card p { color:#555; }
+    .reward { font-weight:bold; color:green; margin:10px 0; }
+    button {
+      background:#b8860b; color:white; border:none; padding:10px 15px;
+      border-radius:8px; cursor:pointer; font-weight:bold; transition:0.3s;
+    }
+    button:hover { background:darkgoldenrod; }
+    #message { margin-top:15px; font-weight:bold; text-align:center; }
+  </style>
+</head>
+<body>
+
+<header>🌟 Gold Gain Task Center 🌟</header>
+
+<div class="container">
+  <div class="balance-box">
+    <h2>Your Balance: KSh <span id="balance">0</span></h2>
+  </div>
+
+  <h2>Available Tasks</h2>
+  <div class="packages" id="tasksContainer"></div>
+
+  <p id="message"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+const SUPABASE_URL = "https://lfrjtklkbppihaaiuxef.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...";
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let userId = null;
+let currentBalance = 0;
+let userPackage = null;
+
+// Demo tasks (normally admin inserts tasks in Supabase "tasks" table)
+const tasks = [
+  { id:1, title:"Transcription Task", pkg:"Starter", reward:100 },
+  { id:2, title:"Affiliate Share", pkg:"Starter", reward:150 },
+  { id:3, title:"Network Marketing", pkg:"Pro", reward:200 },
+  { id:4, title:"Academic Writing", pkg:"Pro", reward:250 },
+  { id:5, title:"Web Design Task", pkg:"Premium", reward:400 },
+  { id:6, title:"Data Entry Task", pkg:"Premium", reward:300 },
+];
+
+// Load user info
+async function loadUser() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if(!user){ window.location.href="login.html"; return; }
+  userId = user.id;
+
+  // Fetch profile
+  const { data, error } = await supabase.from("profiles").select("*").eq("id", userId).single();
+  if(error){ console.error(error); return; }
+  currentBalance = data.balance || 0;
+  userPackage = data.package || null;
+  document.getElementById("balance").textContent = currentBalance;
+
+  renderTasks();
+}
+
+// Render tasks dynamically
+function renderTasks() {
+  const container = document.getElementById("tasksContainer");
+  container.innerHTML = "";
+  tasks.forEach(task=>{
+    const card = document.createElement("div");
+    card.className = "task-card";
+    card.innerHTML = `
+      <h3>${task.title}</h3>
+      <p>Package: <b>${task.pkg}</b></p>
+      <p class="reward">Reward: KSh ${task.reward}</p>
+      <button onclick="completeTask(${task.id}, ${task.reward}, '${task.pkg}')">Complete Task</button>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// Complete Task
+async function completeTask(id, reward, pkg) {
+  const msg = document.getElementById("message");
+
+  if(!userPackage){
+    msg.style.color="red";
+    msg.textContent = "❌ You must upgrade membership to perform tasks!";
+    return;
+  }
+
+  if((pkg==="Starter" && userPackage!=="Starter") &&
+     (pkg==="Pro" && userPackage!=="Pro") &&
+     (pkg==="Premium" && userPackage!=="Premium")){
+    msg.style.color="red";
+    msg.textContent = `❌ This task is for ${pkg} members only.`;
+    return;
+  }
+
+  // Update balance in DB
+  const newBalance = currentBalance + reward;
+  const { error } = await supabase.from("profiles").update({ balance: newBalance }).eq("id", userId);
+  if(error){ console.error(error); msg.style.color="red"; msg.textContent="❌ Failed to update balance"; return; }
+
+  // Update UI immediately
+  currentBalance = newBalance;
+  document.getElementById("balance").textContent = currentBalance;
+  msg.style.color="green";
+  msg.textContent = `✅ Task completed! You earned KSh ${reward}`;
+}
+
+loadUser();
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📋 Tasks - Academic Writing Hub</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin:0; padding:20px; }
+    .container { max-width:800px; margin:auto; background:#fff; padding:20px; border-radius:12px; box-shadow:0 3px 10px rgba(0,0,0,0.1); }
+    h2 { color:#004aad; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📋 Tasks</h2>
+    <p>This is where your tasks will appear once you upgrade your membership.</p>
+  </div>
+</body>
+</html>

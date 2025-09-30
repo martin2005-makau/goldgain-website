@@ -1,0 +1,114 @@
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Support - Academic Writing Hub</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f3f7;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #b8860b;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+    input, textarea {
+      width: 95%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #b8860b;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #8b6508;
+    }
+    .message {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>Support Center</header>
+  <div class="container">
+    <h2>Submit a Support Ticket</h2>
+    <input type="text" id="subject" placeholder="enter your email">
+    <textarea id="message" placeholder="Describe your issue..." rows="5"></textarea>
+    <button onclick="submitTicket()">Submit Ticket</button>
+    <p id="ticketMsg" class="message"></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script>
+    const SUPABASE_URL = "https://lfrjtklkbppihaaiuxef.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_KEY";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function submitTicket() {
+      const subject = document.getElementById("subject").value.trim();
+      const message = document.getElementById("message").value.trim();
+      const msgBox = document.getElementById("ticketMsg");
+
+      if (!subject || !message) {
+        msgBox.style.color = "red";
+        msgBox.textContent = "❌ Please fill all fields.";
+        return;
+      }
+
+      // Get user
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) {
+        msgBox.style.color = "red";
+        msgBox.textContent = "❌ You must be logged in.";
+        return;
+      }
+
+      const { error } = await supabaseClient.from("support_tickets").insert([{
+        user_id: user.id,
+        subject,
+        message
+      }]);
+
+      if (error) {
+        msgBox.style.color = "red";
+        msgBox.textContent = "❌ Failed to submit ticket.";
+      } else {
+        msgBox.style.color = "green";
+        msgBox.textContent = "✅ Ticket submitted successfully. Our team will contact you soon.";
+        document.getElementById("subject").value = "";
+        document.getElementById("message").value = "";
+      }
+    }
+  </script>
+</body>
+</html>
